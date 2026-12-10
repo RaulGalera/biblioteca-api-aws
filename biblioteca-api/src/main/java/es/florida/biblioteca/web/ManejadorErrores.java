@@ -20,6 +20,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.transaction.CannotCreateTransactionException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -122,6 +123,13 @@ public class ManejadorErrores {
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ErrorRespuesta> metodo(HttpRequestMethodNotSupportedException e, HttpServletRequest pet) {
         return respuesta(HttpStatus.METHOD_NOT_ALLOWED, "Método " + e.getMethod() + " no permitido en esta ruta", pet, List.of());
+    }
+
+    /** Cuerpo con un Content-Type que la ruta no acepta (p. ej. text/plain en vez de JSON) -> 415, no 500. */
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ErrorRespuesta> tipoDeContenido(HttpMediaTypeNotSupportedException e, HttpServletRequest pet) {
+        return respuesta(HttpStatus.UNSUPPORTED_MEDIA_TYPE,
+                "Content-Type no admitido: envía el cuerpo como application/json", pet, List.of());
     }
 
     /**
